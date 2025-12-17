@@ -1,0 +1,389 @@
+{% comment %}
+  SONNO Product Page Template
+  Copy this code into a new Section file in your Shopify theme (e.g., sections/sonno-product.liquid)
+  Then add this section to your product page template.
+{% endcomment %}
+
+<!-- Load Tailwind CSS (If not already in theme) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
+          body: ['"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  /* Custom scrollbar hiding */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+</style>
+
+<div class="min-h-screen bg-white pb-20 font-body" id="sonno-product-app">
+  <div class="container mx-auto px-4 py-8 lg:py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
+      
+      <!-- Left Column: Gallery -->
+      <div class="lg:sticky lg:top-24 h-fit">
+        <div class="flex flex-col gap-4">
+          <!-- Main Image -->
+          <div class="relative overflow-hidden rounded-lg bg-gray-100 aspect-[4/3] lg:aspect-square group">
+            <span class="absolute top-4 left-4 z-10 bg-red-600 text-white border-none px-3 py-1 text-xs font-bold uppercase tracking-wider">
+              Sale -50%
+            </span>
+            <div class="overflow-hidden h-full">
+              <img
+                id="main-product-image"
+                src="{{ product.featured_image | img_url: '1000x' }}"
+                alt="{{ product.title }}"
+                class="w-full h-full object-cover transition-opacity duration-300"
+              />
+            </div>
+          </div>
+
+          <!-- Thumbnails -->
+          <div class="overflow-x-auto no-scrollbar">
+            <div class="flex gap-3">
+              {% for media in product.media %}
+                <button
+                  class="thumbnail-btn relative flex-[0_0_20%] aspect-square min-w-0 overflow-hidden rounded-md border-2 border-transparent hover:border-gray-300 transition-all cursor-pointer"
+                  onclick="changeImage('{{ media | img_url: '1000x' }}', this)"
+                >
+                  <img
+                    src="{{ media | img_url: '200x' }}"
+                    alt="{{ media.alt }}"
+                    class="absolute inset-0 w-full h-full object-cover"
+                  />
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Details & Configurator -->
+      <div>
+        {% form 'product', product %}
+          <div class="space-y-6">
+            
+            <!-- Header -->
+            <div class="space-y-4">
+              <h1 class="text-3xl lg:text-4xl font-display font-bold text-gray-900 leading-tight" id="product-title">
+                {{ product.title }}
+              </h1>
+              
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center gap-3">
+                  <span class="text-3xl font-bold text-[#702459]" id="total-price">{{ product.price | money }}</span>
+                  <s class="text-xl text-gray-400" id="compare-price">{{ product.compare_at_price | money }}</s>
+                  <span class="px-2 py-1 bg-red-100 text-red-700 text-xs font-bold uppercase rounded tracking-wider">Save 50%</span>
+                </div>
+                <div class="flex items-center gap-2 text-green-700 text-sm font-medium">
+                   <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                  </span>
+                  In Stock - Ready to Dispatch
+                </div>
+              </div>
+
+              <div class="p-3 bg-gray-50 rounded-lg text-sm text-gray-600 border border-gray-100">
+                Pay in 3 interest-free payments with <strong>Klarna</strong>.
+              </div>
+            </div>
+
+            <!-- Configurator Steps UI -->
+            <div class="bg-[#FAF9F6] rounded-xl overflow-hidden shadow-sm border border-stone-200" id="configurator-container">
+              
+              <!-- Tabs -->
+              <div class="flex overflow-x-auto border-b border-stone-200 bg-white no-scrollbar">
+                <!-- Colour Tab -->
+                <button type="button" onclick="setStep('colour')" class="step-tab flex-none min-w-[25%] flex flex-col items-center justify-center py-4 px-2 transition-all relative group bg-[#FAF9F6]" data-step="colour">
+                  <div class="mb-2 p-2 rounded-full text-[#702459]">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+                  </div>
+                  <span class="text-xs font-bold uppercase tracking-wider mb-1 text-[#702459]">Colour</span>
+                  <span class="text-[10px] text-stone-400 truncate max-w-full px-1" id="summary-colour">Select</span>
+                  <div class="active-indicator absolute top-0 left-0 right-0 h-1 bg-[#702459]"></div>
+                </button>
+
+                <!-- Size Tab -->
+                <button type="button" onclick="setStep('size')" class="step-tab flex-none min-w-[25%] flex flex-col items-center justify-center py-4 px-2 transition-all relative group bg-white hover:bg-stone-50" data-step="size">
+                  <div class="mb-2 p-2 rounded-full text-stone-400 group-hover:text-stone-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                  </div>
+                  <span class="text-xs font-bold uppercase tracking-wider mb-1 text-stone-500">Size</span>
+                  <span class="text-[10px] text-stone-400 truncate max-w-full px-1" id="summary-size">Select</span>
+                  <div class="active-indicator absolute top-0 left-0 right-0 h-1 bg-[#702459] hidden"></div>
+                </button>
+
+                <!-- Storage Tab -->
+                <button type="button" onclick="setStep('storage')" class="step-tab flex-none min-w-[25%] flex flex-col items-center justify-center py-4 px-2 transition-all relative group bg-white hover:bg-stone-50" data-step="storage">
+                  <div class="mb-2 p-2 rounded-full text-stone-400 group-hover:text-stone-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                  </div>
+                  <span class="text-xs font-bold uppercase tracking-wider mb-1 text-stone-500">Storage</span>
+                  <span class="text-[10px] text-stone-400 truncate max-w-full px-1" id="summary-storage">Select</span>
+                  <div class="active-indicator absolute top-0 left-0 right-0 h-1 bg-[#702459] hidden"></div>
+                </button>
+
+                <!-- Headboard Tab -->
+                <button type="button" onclick="setStep('headboard')" class="step-tab flex-none min-w-[25%] flex flex-col items-center justify-center py-4 px-2 transition-all relative group bg-white hover:bg-stone-50" data-step="headboard">
+                  <div class="mb-2 p-2 rounded-full text-stone-400 group-hover:text-stone-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                  </div>
+                  <span class="text-xs font-bold uppercase tracking-wider mb-1 text-stone-500">Headboard</span>
+                  <span class="text-[10px] text-stone-400 truncate max-w-full px-1" id="summary-headboard">Select</span>
+                  <div class="active-indicator absolute top-0 left-0 right-0 h-1 bg-[#702459] hidden"></div>
+                </button>
+              </div>
+
+              <!-- Content Area -->
+              <div class="p-6 min-h-[400px]">
+                
+                <!-- Colour Options -->
+                <div id="step-colour" class="step-content grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                  <!-- Example Logic: Loop through 'Color' option values -->
+                  {% for value in product.options_by_name['Color'].values %}
+                    <button type="button" 
+                      class="option-btn colour-btn relative flex flex-col rounded-lg overflow-hidden bg-white shadow-sm transition-all group text-left h-full border border-transparent hover:border-stone-300"
+                      data-type="colour" 
+                      data-value="{{ value }}"
+                      onclick="selectOption('colour', '{{ value }}', this)"
+                    >
+                      <div class="aspect-square w-full bg-stone-100 relative">
+                        <!-- Try to find image associated with variant colour -->
+                        <div class="w-full h-full bg-gray-200 flex items-center justify-center text-xs text-gray-500">Image</div>
+                        <div class="check-icon absolute top-2 right-2 bg-[#702459] text-white rounded-full p-1 hidden">
+                          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                      </div>
+                      <div class="p-3 bg-white flex-1 flex items-center justify-center text-center">
+                        <span class="text-sm font-medium text-stone-700 leading-tight">{{ value }}</span>
+                      </div>
+                    </button>
+                  {% endfor %}
+                </div>
+
+                <!-- Size Options -->
+                <div id="step-size" class="step-content grid grid-cols-2 md:grid-cols-3 gap-4 hidden">
+                  {% for value in product.options_by_name['Size'].values %}
+                    <button type="button"
+                      class="option-btn size-btn relative flex flex-col items-center justify-center p-6 rounded-lg bg-white shadow-sm transition-all text-center gap-2 border border-stone-200 hover:border-stone-300"
+                      data-type="size"
+                      data-value="{{ value }}"
+                      onclick="selectOption('size', '{{ value }}', this)"
+                    >
+                      <span class="font-bold text-stone-800">{{ value }}</span>
+                      <!-- Add price logic here if sizes have different prices -->
+                    </button>
+                  {% endfor %}
+                </div>
+
+                <!-- Storage Options (Example using Metafields or manual list) -->
+                <div id="step-storage" class="step-content grid grid-cols-1 sm:grid-cols-2 gap-4 hidden">
+                  <!-- Hardcoded for example, replace with Metaobject loop if needed -->
+                  <button type="button" class="option-btn storage-btn relative flex items-center p-4 rounded-lg bg-white shadow-sm transition-all text-left border border-stone-200" data-type="storage" data-value="No Storage" data-price="0" onclick="selectOption('storage', 'No Storage', this, 0)">
+                    <div class="flex-1 font-bold text-stone-800">No Storage</div>
+                    <div class="text-xs text-stone-400">Included</div>
+                  </button>
+                  <button type="button" class="option-btn storage-btn relative flex items-center p-4 rounded-lg bg-white shadow-sm transition-all text-left border border-stone-200" data-type="storage" data-value="2 Drawers" data-price="40" onclick="selectOption('storage', '2 Drawers', this, 40)">
+                    <div class="flex-1 font-bold text-stone-800">2 Drawers</div>
+                    <div class="text-xs font-semibold text-[#702459]">+£40.00</div>
+                  </button>
+                </div>
+
+                <!-- Headboard Options -->
+                <div id="step-headboard" class="step-content grid grid-cols-1 sm:grid-cols-2 gap-4 hidden">
+                   <button type="button" class="option-btn headboard-btn relative flex items-center p-4 rounded-lg bg-white shadow-sm transition-all text-left border border-stone-200" data-type="headboard" data-value="Free 26 Inch" data-price="0" onclick="selectOption('headboard', 'Free 26 Inch', this, 0)">
+                    <div class="flex-1 font-bold text-stone-800">Free 26" Headboard</div>
+                    <div class="text-xs text-stone-400">Included</div>
+                  </button>
+                   <button type="button" class="option-btn headboard-btn relative flex items-center p-4 rounded-lg bg-white shadow-sm transition-all text-left border border-stone-200" data-type="headboard" data-value="Floor Standing" data-price="60" onclick="selectOption('headboard', 'Floor Standing', this, 60)">
+                    <div class="flex-1 font-bold text-stone-800">Floor Standing 54"</div>
+                    <div class="text-xs font-semibold text-[#702459]">+£60.00</div>
+                  </button>
+                </div>
+
+              </div>
+
+              <!-- Sticky Bottom Bar -->
+              <div class="p-4 bg-white border-t border-stone-200">
+                <button type="submit" name="add" class="w-full h-14 text-lg font-bold uppercase tracking-wider bg-[#702459] hover:bg-[#5a1d47] text-white shadow-xl flex items-center justify-center gap-2 rounded transition-colors">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                  Add to Basket
+                </button>
+              </div>
+            </div>
+
+            <!-- Hidden Inputs for Shopify -->
+            <input type="hidden" name="id" id="variant-id" value="{{ product.selected_or_first_available_variant.id }}">
+            <!-- Line Item Properties for Storage/Headboard -->
+            <input type="hidden" name="properties[Storage]" id="prop-storage">
+            <input type="hidden" name="properties[Headboard]" id="prop-headboard">
+
+            <!-- Trust Badges -->
+            <div class="mt-8 space-y-4">
+              <div class="flex items-center gap-3 text-green-700 font-medium bg-green-50 p-4 rounded-lg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"></path></svg>
+                <span>Fast Free Delivery (2-5 Working Days)</span>
+              </div>
+              <div class="flex items-center gap-3 text-gray-700 font-medium bg-gray-50 p-4 rounded-lg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                <span>5 Year Warranty Included</span>
+              </div>
+            </div>
+
+          </div>
+        {% endform %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // State
+  let state = {
+    colour: '',
+    size: '',
+    storage: '',
+    headboard: '',
+    basePrice: {{ product.price | divided_by: 100.0 }}, // Initial price from Liquid
+    addonsPrice: 0
+  };
+
+  // Helper to format currency (simple version)
+  const formatMoney = (amount) => '£' + amount.toFixed(2);
+
+  function setStep(stepId) {
+    // 1. Update Tabs
+    document.querySelectorAll('.step-tab').forEach(el => {
+      const isActive = el.dataset.step === stepId;
+      el.classList.toggle('bg-[#FAF9F6]', isActive);
+      el.classList.toggle('bg-white', !isActive);
+      
+      const indicator = el.querySelector('.active-indicator');
+      if(indicator) indicator.classList.toggle('hidden', !isActive);
+      
+      const icon = el.querySelector('div');
+      if(isActive) {
+        icon.classList.remove('text-stone-400', 'group-hover:text-stone-600');
+        icon.classList.add('text-[#702459]');
+      } else {
+        icon.classList.add('text-stone-400', 'group-hover:text-stone-600');
+        icon.classList.remove('text-[#702459]');
+      }
+    });
+
+    // 2. Show Content
+    document.querySelectorAll('.step-content').forEach(el => el.classList.add('hidden'));
+    document.getElementById('step-' + stepId).classList.remove('hidden');
+  }
+
+  function selectOption(type, value, btn, price = 0) {
+    // Update State
+    state[type] = value;
+    
+    // Update UI Summary
+    document.getElementById('summary-' + type).textContent = value;
+
+    // Update Buttons UI in the current grid
+    const container = btn.parentElement;
+    container.querySelectorAll('.option-btn').forEach(el => {
+      el.classList.remove('ring-2', 'ring-[#702459]', 'ring-offset-2', 'border-[#702459]', 'bg-[#FAF9F6]');
+      el.classList.add('border-transparent', 'hover:border-stone-300'); // Reset to default
+      
+      // Hide check icons
+      const check = el.querySelector('.check-icon');
+      if(check) check.classList.add('hidden');
+    });
+
+    // Active State for clicked button
+    if (type === 'colour') {
+      btn.classList.add('ring-2', 'ring-[#702459]', 'ring-offset-2');
+      const check = btn.querySelector('.check-icon');
+      if(check) check.classList.remove('hidden');
+      
+      // Update Product Title if Colour Selected
+      document.getElementById('product-title').textContent = "{{ product.title }} - " + value;
+      
+    } else {
+      btn.classList.add('border-[#702459]', 'ring-1', 'ring-[#702459]', 'bg-[#FAF9F6]');
+      btn.classList.remove('border-stone-200');
+    }
+
+    // Update Hidden Inputs for Storage/Headboard
+    if (type === 'storage') {
+      document.getElementById('prop-storage').value = value;
+      // Recalculate total price
+      updateTotalPrice();
+    }
+    if (type === 'headboard') {
+      document.getElementById('prop-headboard').value = value;
+      updateTotalPrice();
+    }
+    
+    if (type === 'size' || type === 'colour') {
+       // Trigger variant matching logic here if needed
+       // matchVariant(state.size, state.colour);
+    }
+  }
+
+  function updateTotalPrice() {
+    // Simple logic: Base Price + Storage Price + Headboard Price
+    // Note: In real Shopify, you'd find the variant price first
+    
+    let total = state.basePrice;
+    
+    // Add logic to sum up prices from selected elements if stored in state
+    // For this mockup, we just update the text
+    // In a real theme, you might fetch the price via AJAX or data attributes
+  }
+
+  function changeImage(src, btn) {
+    document.getElementById('main-product-image').src = src;
+    
+    // Update thumbnail border
+    document.querySelectorAll('.thumbnail-btn').forEach(b => b.classList.remove('border-black'));
+    btn.classList.add('border-black');
+  }
+
+  // Initialize
+  document.addEventListener('DOMContentLoaded', () => {
+    // Select first options by default
+    const firstColour = document.querySelector('.colour-btn');
+    if(firstColour) firstColour.click();
+    
+    const firstSize = document.querySelector('.size-btn');
+    if(firstSize) firstSize.click();
+    
+    const firstStorage = document.querySelector('.storage-btn');
+    if(firstStorage) firstStorage.click();
+
+    const firstHeadboard = document.querySelector('.headboard-btn');
+    if(firstHeadboard) firstHeadboard.click();
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Sonno Product Config",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Sonno Product Config"
+    }
+  ]
+}
+{% endschema %}
